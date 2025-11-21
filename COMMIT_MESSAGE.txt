@@ -1,0 +1,156 @@
+🎓 Commit Inicial: Arquitectura DDD + Vue.js 3
+
+ESTRUCTURA DEL BACKEND (src/):
+================================
+
+Capa de Aplicación (Application/)
+├── DTOs/ - Data Transfer Objects para transferencia de datos entre capas
+├── Services/ - Servicios de aplicación que orquestan casos de uso complejos
+└── UseCases/ - Casos de uso específicos del negocio (ej: CrearModulo, CompletarLeccion)
+
+Capa de Dominio (Domain/)
+├── Entities/ - Entidades del negocio (Module, Lesson, User, Progress, etc.)
+├── Exceptions/ - Excepciones específicas del dominio
+└── Repositories/ - Interfaces que definen cómo se persisten las entidades
+
+Capa de Infraestructura (Infrastructure/)
+├── Http/ - Controladores Laravel, rutas y middleware HTTP
+├── Providers/ - Service Providers para inyección de dependencias
+└── Repositories/ - Implementación concreta de acceso a datos (Database)
+
+
+ESTRUCTURA DEL FRONTEND (resources/js/):
+=========================================
+
+Componentes (components/)
+└── Componentes Vue.js reutilizables: Botones, Forms, Cards, Navbars
+
+Páginas (pages/)
+├── Home.vue - Página de inicio con bienvenida
+└── Modules.vue - Página de módulos de aprendizaje disponibles
+
+Gestión de Estado (stores/)
+└── moduleStore.js - Pinia store para estado global de módulos
+
+Lógica Reutilizable (composables/)
+└── useApi.js - Composable para peticiones HTTP con Axios configurado
+
+Enrutamiento (router/)
+└── index.js - Configuración de rutas Vue Router para SPA
+
+Utilidades
+├── layouts/ - Layouts compartidos para la aplicación
+├── services/ - Servicios específicos (opcional)
+└── utils/ - Funciones auxiliares reutilizables
+
+Archivos Raíz
+├── App.vue - Componente raíz con navegación global
+├── app.js - Entry point de la aplicación Vue
+└── bootstrap.js - Configuración inicial (Axios, etc.)
+
+
+STACK TECNOLÓGICO:
+==================
+
+Backend:
+✓ Laravel 12.39.0 - Framework PHP web
+✓ PHP 8.1+ - Lenguaje de programación
+✓ Composer - Gestor de dependencias PHP
+✓ MySQL/PostgreSQL - Base de datos (configurable)
+
+Frontend:
+✓ Vue.js 3 - Framework JavaScript reactivo
+✓ Vite 7.0.7 - Bundler moderno y rápido
+✓ Tailwind CSS 4.0 - Framework CSS utility-first
+✓ Pinia - State Management oficial de Vue 3
+✓ Vue Router 4 - Enrutamiento SPA
+✓ Axios 1.11.0 - Cliente HTTP
+
+
+CONFIGURACIONES REALIZADAS:
+===========================
+
+✨ Arquitectura DDD implementada en 3 capas
+✨ Separación clara de responsabilidades
+✨ Frontend SPA completamente desacoplado
+✨ Sistema modular para cursos y lecciones
+✨ State management centralizado con Pinia
+✨ Styling moderno con Tailwind CSS
+✨ Enrutamiento dinámico con Vue Router
+✨ Cliente HTTP pre-configurado con Axios
+✨ Vite configurado con Vue plugin
+✨ Hot Module Replacement (HMR) habilitado
+
+
+ARCHIVOS CREADOS:
+=================
+
+Estructura Backend:
+- src/Application/DTOs/ (carpeta)
+- src/Application/Services/ (carpeta)
+- src/Application/UseCases/ (carpeta)
+- src/Domain/Entities/ (carpeta)
+- src/Domain/Exceptions/ (carpeta)
+- src/Domain/Repositories/ (carpeta)
+- src/Infrastructure/Http/ (carpeta)
+- src/Infrastructure/Providers/ (carpeta)
+- src/Infrastructure/Repositories/ (carpeta)
+
+Estructura Frontend:
+- resources/js/App.vue - Componente raíz
+- resources/js/app.js - Entry point
+- resources/js/bootstrap.js - Configuración
+- resources/js/router/index.js - Rutas
+- resources/js/pages/Home.vue - Página inicio
+- resources/js/pages/Modules.vue - Página módulos
+- resources/js/stores/moduleStore.js - Pinia store
+- resources/js/composables/useApi.js - Composable HTTP
+- resources/js/components/ (carpeta vacía)
+- resources/js/layouts/ (carpeta vacía)
+- resources/js/services/ (carpeta vacía)
+- resources/js/utils/ (carpeta vacía)
+
+Configuración:
+- vite.config.js (actualizado con Vue plugin)
+- .gitignore (creado)
+- README.md (creado)
+- ARCHITECTURE.md (creado)
+
+
+PRÓXIMOS PASOS:
+===============
+
+1. Configurar archivo .env con credenciales de BD
+2. Crear migraciones para tablas (modules, lessons, users_progress)
+3. Crear modelos Laravel en src/Domain/Entities
+4. Implementar repositorios en src/Infrastructure/Repositories
+5. Crear controladores en src/Infrastructure/Http/Controllers
+6. Implementar servicios en src/Application/Services
+7. Desarrollar componentes Vue.js adicionales
+8. Crear páginas de detalle (ModuleDetail, LessonDetail)
+9. Implementar autenticación
+10. Crear API REST endpoints
+
+
+CÓMO COMENZAR:
+==============
+
+# Terminal 1 - Desarrollo Frontend (Vite)
+npm run dev
+
+# Terminal 2 - Desarrollo Backend (Laravel)
+php artisan serve
+
+Luego abre: http://localhost:5173 (Frontend)
+           http://localhost:8000 (Backend API)
+
+
+EQUIPO Y LICENCIA:
+==================
+
+Proyecto: English Learning LC
+Versión: 1.0.0 - Arquitectura Inicial
+Autor: luis2000
+Licencia: MIT
+Fecha: Noviembre 2025
+
