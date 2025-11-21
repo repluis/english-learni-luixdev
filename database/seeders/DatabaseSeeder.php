@@ -21,5 +21,8 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Seed vocabulary data (including vowels)
+        $this->call(VocabularySeeder::class);
     }
 }

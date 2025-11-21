@@ -22,8 +22,19 @@
       </div>
     </div>
 
+    <!-- Pantalla de carga inicial -->
+    <div v-if="!gameStarted && !gameFinished" class="game-loading">
+      <div class="loading-card">
+        <h2>🎤 Ready to Practice?</h2>
+        <p>Press the button below to start the Vowel Pronunciation Game!</p>
+        <button @click="startGame" class="btn-primary btn-large">
+          🚀 Start Game
+        </button>
+      </div>
+    </div>
+
     <!-- Juego -->
-    <div v-if="!gameFinished" class="game-area">
+    <div v-else-if="gameStarted && !gameFinished" class="game-area">
       <!-- Vocal actual -->
       <div class="vowel-display">
         <div class="letter" :class="{ shake: isWrong }">
@@ -136,6 +147,7 @@ const wrongCount = ref(0);
 const timeLeft = ref(TIME_LIMIT);
 const isChecking = ref(false);
 const gameFinished = ref(false);
+const gameStarted = ref(false);
 const showHint = ref(false);
 const feedbackMessage = ref('');
 const feedbackClass = ref('');
@@ -156,16 +168,107 @@ const accuracy = computed(() => {
 });
 
 // ==================== MÉTODOS ====================
+const startGame = async () => {
+  gameStarted.value = true;
+  gameFinished.value = false;
+  currentVowelIndex.value = 0;
+  score.value = 0;
+  correctCount.value = 0;
+  wrongCount.value = 0;
+  vowelResults.value = [];
+  userAnswer.value = '';
+  feedbackMessage.value = '';
+  
+  await fetchVowels();
+};
+
 const fetchVowels = async () => {
   try {
-    vowels.value = await get('/api/vowels');
+    // Obtener vocales del módulo BeginnerLevel
+    // Nota: useApi ya tiene baseURL='/api', así que solo pasamos la ruta relativa
+    const response = await get('/beginner/vowels');
+    
+    console.log('API Response:', response);
+    
+    // La respuesta viene como { data: [...] } o como array directo
+    let vocabArray = Array.isArray(response) ? response : (response.data || []);
+    
+    console.log('Vocab Array:', vocabArray);
+    console.log('Array length:', vocabArray.length);
+    
+    if (!Array.isArray(vocabArray) || vocabArray.length === 0) {
+      console.error('No vowels received');
+      feedbackMessage.value = 'No vowels loaded. Please try again.';
+      feedbackClass.value = 'error';
+      return;
+    }
+    
+    vowels.value = vocabArray.map((vowel, index) => {
+      // El DTO devuelve 'hint' en lugar de 'notes'
+      const phonetic = vowel.hint || extractPhonetic(vowel.pronunciation);
+      console.log(`Vowel ${index}:`, {
+        letter: vowel.englishWord.split(' ').pop().toUpperCase(),
+        phonetic: phonetic,
+        hint: vowel.hint
+      });
+      
+      return {
+        id: vowel.id,
+        letter: vowel.englishWord.split(' ').pop().toUpperCase(),
+        pronunciation: vowel.pronunciation,
+        pronunciationPhonetic: phonetic,
+        exampleWord: vowel.exampleSentence.split(' ')[0],
+        exampleSentence: vowel.exampleSentence,
+        audioUrl: vowel.audioUrl,
+        order: vowel.id,
+      };
+    });
+    
+    console.log('Processed vowels:', vowels.value);
+    
     if (vowels.value.length > 0) {
       startTimer();
+    } else {
+      feedbackMessage.value = 'Error processing vowels';
+      feedbackClass.value = 'error';
     }
   } catch (error) {
     console.error('Error fetching vowels:', error);
-    feedbackMessage.value = 'Error loading vowels';
+    feedbackMessage.value = `Error: ${error.message || 'Failed to load vowels'}`;
     feedbackClass.value = 'error';
+  }
+};
+
+// Helper para extraer pronunciación fonética del texto de notas
+// Extrae el valor después de "Phonetic: " (ej: "Phonetic: ay | ...")
+const extractPhonetic = (text) => {
+  if (!text || typeof text !== 'string') return 'ay'; // Default fallback
+  
+  try {
+    // Intenta extraer después de "Phonetic: " (ej: "Phonetic: ay | First vowel")
+    const phoneticMatch = text.match(/Phonetic:\s*([a-zA-Z]+)/i);
+    if (phoneticMatch && phoneticMatch[1]) {
+      return phoneticMatch[1].trim().toLowerCase();
+    }
+    
+    // Si es un formato fonético /.../, extrae y simplifica
+    const foneticFormatMatch = text.match(/\/([^\/]+)\//);
+    if (foneticFormatMatch && foneticFormatMatch[1]) {
+      const phonetic = foneticFormatMatch[1];
+      // Extrae solo letras (remove unicode phonetic symbols)
+      const simplified = phonetic.replace(/[^a-z]/gi, '').toLowerCase();
+      if (simplified) return simplified;
+    }
+    
+    // Si es solo letras simples (como "ay", "ee", "eye")
+    const simpleMatch = text.match(/^([a-z]+)/i);
+    if (simpleMatch && simpleMatch[1]) {
+      return simpleMatch[1].toLowerCase();
+    }
+    
+    return 'ay'; // Default
+  } catch (e) {
+    return 'ay'; // Default fallback
   }
 };
 
@@ -212,7 +315,9 @@ const checkAnswer = () => {
   isChecking.value = true;
 
   const answer = userAnswer.value.toLowerCase().trim();
-  const correctAnswer = currentVowel.value.pronunciationPhonetic.toLowerCase();
+  const correctAnswer = (currentVowel.value?.pronunciationPhonetic || 'ay').toLowerCase();
+
+  console.log('Answer:', answer, 'Correct:', correctAnswer);
 
   if (answer === correctAnswer) {
     correctCount.value++;
@@ -228,7 +333,7 @@ const checkAnswer = () => {
   } else {
     wrongCount.value++;
     isWrong.value = true;
-    feedbackMessage.value = `❌ Wrong! The correct pronunciation is: ${currentVowel.value.pronunciationPhonetic}`;
+    feedbackMessage.value = `❌ Wrong! The correct pronunciation is: ${correctAnswer}`;
     feedbackClass.value = 'wrong';
 
     vowelResults.value.push({
@@ -289,7 +394,8 @@ const goHome = () => {
 
 // ==================== LIFECYCLE ====================
 onMounted(() => {
-  fetchVowels();
+  // No hacer nada en mount - esperar que el usuario haga clic en "Start Game"
+  console.log('VowelGame mounted');
 });
 
 onUnmounted(() => {
@@ -305,6 +411,39 @@ onUnmounted(() => {
   margin: 0 auto;
   padding: 20px;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Pantalla de carga inicial */
+.game-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+}
+
+.loading-card {
+  text-align: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 40px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.loading-card h2 {
+  font-size: 28px;
+  margin-bottom: 15px;
+}
+
+.loading-card p {
+  font-size: 16px;
+  margin-bottom: 30px;
+  opacity: 0.9;
+}
+
+.btn-large {
+  padding: 15px 40px;
+  font-size: 18px;
 }
 
 .game-header {

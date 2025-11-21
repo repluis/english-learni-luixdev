@@ -49,6 +49,7 @@ class Vocabulary extends Model
      * Constantes para categorías
      */
     public const CATEGORIES = [
+        'vowels' => 'Vowels',
         'noun' => 'Noun',
         'verb' => 'Verb',
         'adjective' => 'Adjective',

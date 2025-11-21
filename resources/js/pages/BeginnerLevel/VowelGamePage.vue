@@ -5,7 +5,7 @@
 </template>
 
 <script setup>
-import VowelGame from '../components/VowelGame.vue';
+import VowelGame from './components/VowelGame.vue';
 </script>
 
 <style scoped>
