@@ -117,11 +117,40 @@ Configuración:
 - ARCHITECTURE.md (creado)
 
 
+CONVENCIONES DE CÓDIGO:
+=======================
+
+✅ TODO EN INGLÉS:
+- Variables, métodos, funciones, propiedades
+- Nombres de tablas y columnas
+- Estados y valores
+- Comentarios y documentación
+
+✅ ESTRUCTURA DE BASES DE DATOS:
+- Tablas: Plural en inglés (modules, lessons, users)
+- Columnas: Singular en inglés, snake_case (user_id, created_at)
+- Todos los registros incluyen:
+  * id (clave primaria)
+  * status (estado: 'active', 'inactive', 'archived')
+  * created_at (fecha de creación)
+  * updated_at (fecha de actualización)
+
+✅ CONVENCIONES DE NOMBRES:
+- camelCase: variables, métodos, funciones
+- PascalCase: clases, componentes Vue
+- snake_case: columnas BD, constantes
+- UPPER_SNAKE_CASE: constantes
+
+Ver: CODE_CONVENTIONS.md y PROJECT_CONFIG.md para detalles completos
+
+
 PRÓXIMOS PASOS:
 ===============
 
 1. Configurar archivo .env con credenciales de BD
-2. Crear migraciones para tablas (modules, lessons, users_progress)
+2. Crear migraciones para tablas (modules, lessons, user_progress)
+   - Seguir template: database/migrations/MIGRATION_TEMPLATE.md
+   - OBLIGATORIO: id, status, timestamps
 3. Crear modelos Laravel en src/Domain/Entities
 4. Implementar repositorios en src/Infrastructure/Repositories
 5. Crear controladores en src/Infrastructure/Http/Controllers
