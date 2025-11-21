@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import Home from '../pages/Home.vue';
 import Modules from '../pages/Modules.vue';
+import VowelGamePage from '../pages/VowelGamePage.vue';
 
 const routes = [
   {
@@ -14,6 +15,12 @@ const routes = [
     name: 'Modules',
     component: Modules,
     meta: { title: 'English Learning - Módulos' }
+  },
+  {
+    path: '/game/vowels',
+    name: 'VowelGame',
+    component: VowelGamePage,
+    meta: { title: 'English Learning - Vowel Pronunciation Game' }
   }
 ];
 
